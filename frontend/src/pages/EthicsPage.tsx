@@ -1,13 +1,16 @@
 import {
+  DeleteOutlined,
   EyeInvisibleOutlined,
   LockOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
   WarningOutlined,
 } from '@ant-design/icons'
-import { Alert, Card, Space, Tag, Typography } from 'antd'
+import { Alert, Button, Card, Space, Tag, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+
+import { openOnboarding } from '../components/Onboarding'
 
 const { Paragraph, Text, Title } = Typography
 
@@ -97,11 +100,26 @@ export function EthicsPage() {
         />
         <Alert
           className="!mt-3"
+          type="success"
+          showIcon
+          icon={<DeleteOutlined />}
+          title={t('ethics.deleteTitle')}
+          description={
+            <>
+              {t('ethics.deleteBody')} <Link to="/queue">{t('ethics.deleteLink')}</Link>
+            </>
+          }
+        />
+        <Alert
+          className="!mt-3"
           type="info"
           showIcon
           title={t('ethics.contactTitle')}
           description={t('ethics.contactBody')}
         />
+        <Button className="!mt-4" onClick={openOnboarding}>
+          {t('onboarding.showAgain')}
+        </Button>
         <Paragraph className="!mb-0 !mt-4 !text-sm">
           <Text code>docs/ETHICS.md</Text> · <Link to="/data">{t('footer.data')}</Link>
         </Paragraph>

@@ -128,6 +128,16 @@ test('map, point panel and language switcher work at phone and desktop widths', 
 
   await page.goto('/')
 
+  // First visit: the introduction opens once; Skip closes it and it stays closed.
+  const intro = page.getByRole('dialog', { name: 'Welcome to Muzdyq' })
+  await expect(intro).toBeVisible()
+  await page.getByTestId('onboarding-next').click()
+  await expect(intro.getByRole('heading', { name: 'Safety first' })).toBeVisible()
+  await page.getByTestId('onboarding-skip').click()
+  await expect(intro).toBeHidden()
+  await page.reload()
+  await expect(page.getByRole('dialog', { name: 'Welcome to Muzdyq' })).toHaveCount(0)
+
   await expect(page.getByRole('heading', { name: /mountains are changing/i })).toBeVisible()
   await expect(page.getByTestId('point-card')).toHaveCount(2)
 

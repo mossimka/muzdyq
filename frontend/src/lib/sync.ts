@@ -8,6 +8,7 @@ import {
   resetInterruptedUploads,
   updateQueueItem,
 } from './queue'
+import { rememberSent } from './sent'
 
 export const SYNC_EVENT = 'muzdyq:sync-finished'
 const BACKGROUND_SYNC_TAG = 'muzdyq-upload'
@@ -67,7 +68,7 @@ async function runSync(options: SyncOptions): Promise<SyncResult> {
 
     await updateQueueItem(item.id, { status: 'uploading' })
     try {
-      await uploadPhoto(
+      const uploaded = await uploadPhoto(
         {
           clientUuid: item.id,
           pointSlug: item.pointSlug,
@@ -78,6 +79,18 @@ async function runSync(options: SyncOptions): Promise<SyncResult> {
         },
         { deviceToken: getDeviceToken() },
       )
+      if (uploaded?.photo?.id) {
+        rememberSent({
+          photoId: uploaded.photo.id,
+          deletionKey: item.id,
+          pointSlug: item.pointSlug,
+          pointName: item.pointName,
+          takenAt: uploaded.photo.taken_at,
+          uploadedAt: uploaded.photo.uploaded_at,
+          thumbUrl: uploaded.photo.thumb_url,
+          url: uploaded.photo.url,
+        })
+      }
       await removeQueueItem(item.id)
       result.uploaded += 1
     } catch (error) {

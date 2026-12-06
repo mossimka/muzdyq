@@ -20,6 +20,7 @@ import { useIsDesktop } from '../lib/useMediaQuery'
 import { CompareSlider } from './CompareSlider'
 import { PhotoGallery } from './PhotoGallery'
 import { Timelapse } from './Timelapse'
+import { ReferenceCreditLine } from './ReferenceCredit'
 
 const { Paragraph, Text, Title } = Typography
 
@@ -199,6 +200,7 @@ export function PointPanel({ point, open, onClose }: PointPanelProps) {
                   <p className="mt-1 text-xs font-semibold text-[var(--mz-muted)]">
                     {t('sidebar.reference')}
                   </p>
+                  <ReferenceCreditLine viewpointId={viewpoint.id} />
                 </div>
               ) : (
                 <Alert className="!mt-3" type="info" showIcon title={t('capture.noReference')} />

@@ -90,7 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
         allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Device-Token", "X-Admin-Token"],
+        allow_headers=["Content-Type", "X-Device-Token", "X-Admin-Token", "X-Deletion-Key"],
         expose_headers=[
             "Content-Disposition",
             "X-Data-License",
