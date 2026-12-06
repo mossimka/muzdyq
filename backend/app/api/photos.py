@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import logging
+import secrets
 import uuid
 from datetime import datetime, timedelta
 from typing import Any
@@ -401,6 +402,41 @@ def get_photo_thumb(
     return _serve_photo(db, storage, photo_id, thumb=True)
 
 
+@router.delete(
+    "/photos/{photo_id}",
+    status_code=204,
+    summary="Delete your own photo (no account required)",
+    responses={404: {"description": "Unknown photo or wrong deletion key"}},
+)
+def delete_own_photo(
+    photo_id: str,
+    x_deletion_key: str | None = Header(default=None, alias="X-Deletion-Key"),
+    db: Session = Depends(get_db),
+    storage: Storage = Depends(get_storage),
+) -> Response:
+    """Permanently delete a photo using the random client UUID it was uploaded with.
+
+    The client UUID is generated on the contributor's device, is never published
+    and is only kept in that device's local storage, so it works as a private
+    deletion key without any account. A wrong key and an unknown photo give the
+    same 404, so the endpoint cannot be used to probe which photos exist.
+    """
+    not_found = HTTPException(status_code=404, detail="Photo not found or wrong deletion key")
+    try:
+        key = str(uuid.UUID(x_deletion_key or ""))
+    except (ValueError, AttributeError):
+        raise not_found from None
+    photo = db.get(Photo, photo_id)
+    if photo is None or not secrets.compare_digest(photo.client_uuid, key):
+        raise not_found
+    storage.delete(photo.file_path)
+    storage.delete(photo.thumb_path)
+    db.delete(photo)
+    db.commit()
+    logger.info("Contributor deleted photo %s", photo_id)
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+
 @router.get("/viewpoints/{viewpoint_id}/reference", summary="Viewpoint reference photo")
 def get_reference(
     viewpoint_id: str,
@@ -420,6 +456,7 @@ def get_reference(
         headers={
             "Cache-Control": "public, max-age=86400",
             "X-Content-Type-Options": "nosniff",
-            "X-Data-License": "CC-BY-4.0",
+            # Bundled references keep their own (mostly CC BY-SA) licences; see
+            # seed/references/ATTRIBUTION.md. Do not label them CC BY 4.0.
         },
     )

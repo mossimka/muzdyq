@@ -3,6 +3,8 @@
 These photos come from Wikimedia Commons and are used as placeholder
 reference images until field photos are taken from the exact stand. They keep
 their original licences (not CC BY 4.0). EXIF was removed; they were resized.
+The app shows author, licence and source under each reference photo from
+`frontend/src/lib/referenceCredits.ts`; keep that file in sync with this table.
 
 | File | Source | Author | Licence | Changes |
 | --- | --- | --- | --- | --- |

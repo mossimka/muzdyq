@@ -10,6 +10,7 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   Result,
   Select,
   Slider,
@@ -24,6 +25,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
+import { ReferenceCreditLine } from '../components/ReferenceCredit'
 import { useSettings } from '../context/SettingsContext'
 import { ApiError, getPoint } from '../lib/api'
 import { localized } from '../lib/format'
@@ -91,6 +93,7 @@ export function CapturePage() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [tags, setTags] = useState<PhotoTags>({})
+  const [consent, setConsent] = useState(false)
 
   const point = pointQuery.data
   const name = point ? localized(point.name_i18n, locale, point.slug) : ''
@@ -190,7 +193,7 @@ export function CapturePage() {
   }
 
   const save = async () => {
-    if (!photo || !point || !viewpoint || saving) return
+    if (!photo || !point || !viewpoint || saving || !consent) return
     setSaving(true)
     try {
       const thumb = await makeThumbnail(photo.blob).catch(() => null)
@@ -220,6 +223,7 @@ export function CapturePage() {
     setSaved(false)
     setProcessError(false)
     setTags({})
+    setConsent(false)
   }
 
   if (pointQuery.isLoading) {
@@ -452,6 +456,7 @@ export function CapturePage() {
                   alt={t('sidebar.reference')}
                   className="aspect-[4/3] w-full rounded-lg object-cover"
                 />
+                <ReferenceCreditLine viewpointId={viewpoint.id} />
                 {point.demo ? <Tag className="!mt-2">{t('capture.demoRef')}</Tag> : null}
               </Card>
             ) : (
@@ -575,8 +580,36 @@ export function CapturePage() {
                 <span>{t('capture.gpsWarning')}</span>
               </li>
             </ul>
+            <div
+              className="mt-4 rounded-xl border border-[var(--mz-line)] bg-[var(--mz-surface-2)] p-3"
+              data-testid="consent-box"
+            >
+              <p className="m-0 mb-2 text-sm font-semibold">{t('consent.title')}</p>
+              <ul className="m-0 mb-3 list-disc space-y-1 pl-5 text-sm">
+                <li>{t('consent.own')}</li>
+                <li>{t('consent.license')}</li>
+                <li>{t('consent.people')}</li>
+                <li>{t('consent.delete')}</li>
+              </ul>
+              <Checkbox
+                checked={consent}
+                onChange={(event) => setConsent(event.target.checked)}
+                data-testid="consent-checkbox"
+              >
+                <span className="text-sm font-semibold">{t('consent.agree')}</span>
+              </Checkbox>
+              <p className="m-0 mt-2 text-xs text-[var(--mz-muted)]">
+                {t('consent.noConsent')} <Link to="/ethics#privacy">{t('consent.readMore')}</Link>
+              </p>
+            </div>
             <Space wrap className="mt-4">
-              <Button type="primary" size="large" loading={saving} onClick={() => void save()}>
+              <Button
+                type="primary"
+                size="large"
+                loading={saving}
+                disabled={!consent}
+                onClick={() => void save()}
+              >
                 {saving ? t('capture.saving') : t('capture.save')}
               </Button>
               <Button size="large" onClick={reset}>
