@@ -28,6 +28,7 @@ import { SYNC_EVENT, setupSync, type SyncResult } from '../lib/sync'
 import { useOnlineStatus } from '../lib/network'
 import { useQueue } from '../lib/useQueue'
 import type { Locale } from '../lib/types'
+import { Onboarding, openOnboarding } from './Onboarding'
 
 const { Header, Content, Footer } = Layout
 
@@ -297,6 +298,13 @@ function SiteFooter() {
           >
             {t('footer.docs')}
           </a>
+          <button
+            type="button"
+            onClick={openOnboarding}
+            className="self-start p-0 text-left font-semibold text-[var(--mz-primary-strong)]"
+          >
+            {t('onboarding.showAgain')}
+          </button>
         </nav>
         <div className="text-sm text-[var(--mz-muted)]">
           <p className="font-semibold text-[var(--mz-ink)]">{t('footer.madeWith')}</p>
@@ -343,6 +351,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Content>
       <SiteFooter />
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Onboarding />
     </Layout>
   )
 }

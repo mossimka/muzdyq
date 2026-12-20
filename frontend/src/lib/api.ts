@@ -130,6 +130,16 @@ export function exportUrl(kind: ExportKind, pointSlug?: string): string {
   return `/api/export/photos.${kind}${suffix}`
 }
 
+/** Permanently delete a photo with the private key kept on this device. */
+export async function deleteOwnPhoto(photoId: string, deletionKey: string): Promise<void> {
+  const response = await fetch(`/api/photos/${encodeURIComponent(photoId)}`, {
+    method: 'DELETE',
+    headers: { Accept: 'application/json', 'X-Deletion-Key': deletionKey },
+    credentials: 'same-origin',
+  })
+  if (!response.ok) throw await parseError(response)
+}
+
 export function getHealth(signal?: AbortSignal): Promise<HealthStatus> {
   return getJson<HealthStatus>('/api/health', signal)
 }

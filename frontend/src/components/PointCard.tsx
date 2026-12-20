@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useSettings } from '../context/SettingsContext'
 import { formatDateOnly, localized } from '../lib/format'
+import { referenceCredit } from '../lib/referenceCredits'
 import type { MonitoringPoint } from '../lib/types'
 
 export function PointCard({
@@ -17,8 +18,11 @@ export function PointCard({
   const { locale } = useSettings()
   const name = localized(point.name_i18n, locale, point.slug)
   // Synthetic demo photos are not worth showing: prefer the real reference photo.
-  const reference = point.viewpoints.find((item) => item.reference_photo_url)?.reference_photo_url
+  const referenceViewpoint = point.viewpoints.find((item) => item.reference_photo_url)
+  const reference = referenceViewpoint?.reference_photo_url
   const imageUrl = point.demo ? (reference ?? point.latest_thumb_url) : point.latest_thumb_url
+  const credit =
+    point.demo && reference ? referenceCredit(referenceViewpoint?.id) : null
 
   return (
     <button
@@ -34,6 +38,7 @@ export function PointCard({
           <img
             src={imageUrl}
             alt=""
+            title={credit ? `${t('credit.photo')}: ${credit.author} · ${credit.license}` : undefined}
             loading="lazy"
             className="h-full w-full object-cover"
           />

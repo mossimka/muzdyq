@@ -382,7 +382,10 @@
     "retentionBody": "Published photos stay in the archive. Hidden photos are excluded from public endpoints. IP and device hashes are operational abuse signals and should be purged after 180 days; the backend includes a maintenance command for this.",
     "contactTitle": "Contact and reports",
     "contactBody": "For privacy, safety or moderation requests, open a confidential security report as described in SECURITY.md or contact the maintainers listed in the repository. We aim to respond within seven days.",
-    "policyLink": "Read docs/ETHICS.md"
+    "policyLink": "Read docs/ETHICS.md",
+    "deleteTitle": "Delete your photos without an account",
+    "deleteBody": "Each upload gets a random private key that stays only in your browser and is never published. With it you can permanently delete your photo at any time.",
+    "deleteLink": "Manage my photos"
   },
   "contribute": {
     "title": "Contribute a photo",
@@ -451,5 +454,58 @@
     "en": "English",
     "ru": "Русский",
     "kk": "Қазақша"
+  },
+  "consent": {
+    "title": "Before you save, please confirm:",
+    "own": "I took this photo myself.",
+    "license": "It will be public under CC BY 4.0: anyone may reuse it with credit to Muzdyq.",
+    "people": "No one can be recognised in it without their consent, and there are no children, documents or car plates.",
+    "delete": "I can delete it later from this device, without an account.",
+    "agree": "I agree",
+    "noConsent": "If you do not agree, nothing is saved or sent.",
+    "readMore": "Privacy policy"
+  },
+  "onboarding": {
+    "dialogTitle": "Welcome to Muzdyq",
+    "language": "Language",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Open the map",
+    "progress": "Step {{current}} of {{total}}",
+    "reopen": "You can open this again from the footer.",
+    "showAgain": "Show the introduction",
+    "whatTitle": "What is Muzdyq?",
+    "what1": "A shared photo diary of glaciers and mountain lakes of the Ile Alatau.",
+    "what2": "Anyone on a marked trail can take a photo from a fixed viewpoint. Over years, the photos show how these places change.",
+    "what3": "Photos are observations, not scientific measurements.",
+    "safetyTitle": "Safety first",
+    "safety1": "Never leave the marked trail for a photo. No photo is worth the risk.",
+    "safety2": "Do not walk on glaciers, moraines, snow slopes or ice.",
+    "safety3": "In an emergency call 112. Muzdyq cannot call for help.",
+    "privacyTitle": "Your privacy",
+    "privacy1": "No account, no name, no email. We never ask who you are.",
+    "privacy2": "Your location and photo metadata are removed on your phone before anything is sent. Faces are blurred.",
+    "privacy3": "No tracking or ads. You can delete your photos later from this device."
+  },
+  "sent": {
+    "title": "Sent from this device",
+    "body": "Only this browser knows these photos are yours. You can delete any of them at any time — no account needed.",
+    "empty": "No photos sent from this device yet.",
+    "thumbAlt": "Your photo of {{point}}",
+    "meta": "Sent {{date}}",
+    "open": "Open photo",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this photo from Muzdyq?",
+    "deleteConfirmBody": "It is removed from the public archive and the server for good. Copies already downloaded by others cannot be recalled.",
+    "deleted": "Photo deleted.",
+    "alreadyGone": "This photo was already removed.",
+    "deleteFailed": "Could not delete: {{reason}}",
+    "lostKeyTitle": "Cleared your browser or changed phone?",
+    "lostKeyBody": "Then this list is gone. Send the photo link to the maintainers (see Ethics & privacy) and we will remove it without asking who you are."
+  },
+  "credit": {
+    "photo": "Photo",
+    "source": "Wikimedia Commons"
   }
 }

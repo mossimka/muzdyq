@@ -145,7 +145,9 @@ Recommended policy:
 2. A named steward reviews for safety, privacy, relevance and duplicates.
 3. Rejections record a short reason (`rejection_reason`), visible to moderators.
 4. Contributors can request removal without an account by quoting the photo URL
-   or ID to the published contact address.
+   or ID to the published contact address. Contributors who still have the
+   uploading browser can delete their own photos directly from the Upload
+   queue page ("Sent from this device"); see `DELETE /api/photos/{id}`.
 5. Takedown requests for identifiable people are honoured promptly, without
    requiring proof of identity beyond a credible request.
 6. Moderators do not edit photos; they publish, hide or delete.
@@ -207,7 +209,8 @@ Known gaps in this build:
 - face blur is best-effort and may miss faces;
 - the moderation UI is API-only;
 - rate limiting is in-process and resets on restart;
-- there is no contributor-facing deletion flow, only a contact address;
+- self-service deletion depends on the key stored in the contributor's browser;
+  if site data is cleared, removal falls back to the contact address;
 - there is no formal accessibility audit or penetration test.
 
 We would rather state these gaps than claim a safety or privacy guarantee the

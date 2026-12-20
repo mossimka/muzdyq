@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons'
 import {
   Alert,
+  App as AntApp,
   Button,
   Card,
   Empty,
@@ -24,14 +25,116 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { useSettings } from '../context/SettingsContext'
+import { ApiError, deleteOwnPhoto, describeApiError } from '../lib/api'
 import { formatBytes, formatDateLong } from '../lib/format'
 import { useOnlineStatus } from '../lib/network'
 import { removeQueueItem } from '../lib/queue'
+import { forgetSent, listSent, SENT_EVENT, type SentPhoto } from '../lib/sent'
 import { syncQueue } from '../lib/sync'
 import type { QueueItem } from '../lib/types'
 import { useQueue } from '../lib/useQueue'
 
 const { Paragraph, Title } = Typography
+
+function useSentPhotos(): SentPhoto[] {
+  const [items, setItems] = useState<SentPhoto[]>(() => listSent())
+  useEffect(() => {
+    const refresh = () => setItems(listSent())
+    window.addEventListener(SENT_EVENT, refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener(SENT_EVENT, refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
+  return items
+}
+
+function SentPhotos() {
+  const { t } = useTranslation()
+  const { locale } = useSettings()
+  const online = useOnlineStatus()
+  const { message } = AntApp.useApp()
+  const items = useSentPhotos()
+  const [deleting, setDeleting] = useState<string | null>(null)
+
+  const remove = async (item: SentPhoto) => {
+    setDeleting(item.photoId)
+    try {
+      await deleteOwnPhoto(item.photoId, item.deletionKey)
+      forgetSent(item.photoId)
+      void message.success(t('sent.deleted'))
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        // Already removed (for example by a moderator): nothing left to delete.
+        forgetSent(item.photoId)
+        void message.info(t('sent.alreadyGone'))
+      } else {
+        void message.error(t('sent.deleteFailed', { reason: describeApiError(error) }))
+      }
+    } finally {
+      setDeleting(null)
+    }
+  }
+
+  return (
+    <section aria-labelledby="sent-title" className="mt-8">
+      <Title level={2} id="sent-title" className="!mb-1 !text-xl">
+        {t('sent.title')}
+      </Title>
+      <Paragraph className="!mb-3 !text-sm !text-[var(--mz-muted)]">{t('sent.body')}</Paragraph>
+      {items.length === 0 ? (
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('sent.empty')} />
+      ) : (
+        <List
+          dataSource={items}
+          renderItem={(item) => (
+            <List.Item>
+              <div className="flex w-full flex-wrap items-center gap-3">
+                <img
+                  src={item.thumbUrl}
+                  alt={t('sent.thumbAlt', { point: item.pointName })}
+                  className="h-16 w-20 rounded-lg object-cover"
+                  width={80}
+                  height={64}
+                  loading="lazy"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">{item.pointName}</div>
+                  <div className="text-xs text-[var(--mz-muted)]">
+                    {t('sent.meta', { date: formatDateLong(item.uploadedAt, locale) })}
+                  </div>
+                  <a href={item.url} target="_blank" rel="noreferrer" className="text-xs">
+                    {t('sent.open')}
+                  </a>
+                </div>
+                <Popconfirm
+                  title={t('sent.deleteConfirmTitle')}
+                  description={t('sent.deleteConfirmBody')}
+                  okText={t('sent.delete')}
+                  okButtonProps={{ danger: true }}
+                  cancelText={t('common.cancel')}
+                  onConfirm={() => void remove(item)}
+                >
+                  <Button
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    loading={deleting === item.photoId}
+                    disabled={!online}
+                  >
+                    {t('sent.delete')}
+                  </Button>
+                </Popconfirm>
+              </div>
+            </List.Item>
+          )}
+        />
+      )}
+      <Alert className="!mt-3" type="info" showIcon title={t('sent.lostKeyTitle')} description={t('sent.lostKeyBody')} />
+    </section>
+  )
+}
 
 function QueueThumbnail({ item }: { item: QueueItem }) {
   const url = useMemo(() => (item.thumb ? URL.createObjectURL(item.thumb) : null), [item.thumb])
@@ -214,6 +317,8 @@ export function QueuePage() {
           queue.items.reduce((sum, item) => sum + item.bytes, 0),
         )}`}
       />
+
+      <SentPhotos />
     </div>
   )
 }

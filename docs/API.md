@@ -149,6 +149,18 @@ duplicate check against recent photos of the same point.
 }
 ```
 
+### `DELETE /api/photos/{id}`
+
+Permanently deletes a photo **without an account**. Send the `client_uuid` the
+photo was uploaded with as `X-Deletion-Key`. That UUID is generated on the
+contributor's device, never published, and kept only in that browser's
+`localStorage`, so it works as a private deletion key.
+
+| Response | Meaning |
+| --- | --- |
+| `204` | Photo row and files deleted |
+| `404` | Unknown photo **or** wrong key (deliberately indistinguishable) |
+
 ### `GET /api/photos/{id}/file`
 
 Published image, EXIF-free. Add `?download=true` for an attachment. Sends

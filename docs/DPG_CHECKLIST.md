@@ -100,9 +100,9 @@ DOI per release, and publish a retention policy.
 | --- | --- | --- |
 | Data minimisation | No accounts, no GPS, no EXIF, hourly timestamps | Met |
 | Purpose limitation | Photos used only for the public archive and exports | Met |
-| Consent | Upload confirms CC BY 4.0 and consent for identifiable people | Met |
+| Consent | Explicit, unticked consent checkbox before a photo is saved (own photo, CC BY 4.0, no identifiable people, can delete later); first-visit introduction explains safety and privacy | Met |
 | Privacy policy | In-app Ethics & privacy page; [`docs/ETHICS.md`](ETHICS.md) | Met |
-| Deletion/takedown path | Contact address; admin hide/delete; no account needed | Partial — no self-service form |
+| Deletion/takedown path | Self-service delete on the Upload queue page with a private per-photo key kept in the browser (`DELETE /api/photos/{id}`); contact address if the key is lost; admin hide/delete | Met |
 | Formal legal review (Kazakhstan, GDPR where relevant) | Not performed | Gap |
 | Data protection impact assessment | Not performed | Gap |
 | Children's data | UI prohibits photographing minors; no age collection | Partial |
@@ -122,7 +122,7 @@ and retention schedule, and document the cross-border hosting location.
 | OGC-style coordinates (WGS 84) | Point lat/lon; PostGIS view | Met |
 | Web accessibility | WCAG 2.1 AA target, lint and manual checks | Partial — no external audit |
 | Security headers | CSP-adjacent headers in app, nginx and API | Met |
-| Automated tests | 28 backend, 14 frontend, Playwright smoke | Met |
+| Automated tests | 54 backend, 14 frontend, Playwright smoke (3 viewports) | Met |
 | CI | `.github/workflows/ci.yml` | Met |
 | Dependency and secret hygiene | `.gitignore`, `.env.example`, no secrets in repo | Met |
 | Internationalisation | BCP 47 `en`, `ru`, `kk`; Ant Design locales | Met |
